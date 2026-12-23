@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Inicio rápido con discord-utilities-js: instalación, primera llamada local y gestión de una petición a la API.">
+    <title>Inicio rápido | discord-utilities-js</title>
+    <link rel="stylesheet" href="../styles.css">
+    <script src="../search.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">discord-utilities-js</a>
+      <span class="tagline">Documentación</span>
+      <label class="search">
+        <span class="visually-hidden">Buscar documentación</span>
+        <input id="doc-search" type="search" placeholder="Buscar documentación" autocomplete="off" aria-controls="search-results">
+      </label>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Resultados de búsqueda" hidden></div>
+      <nav class="languages" aria-label="Idioma">
+        <a href="../quick-start.html">English</a>
+        <a href="./quick-start.html" aria-current="page">Español</a>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Navegación">
+        <div>
+          <p class="nav-title">Guías</p>
+          <a href="./index.html">Resumen</a>
+          <a href="./quick-start.html" aria-current="page">Inicio rápido</a>
+          <a href="./discordjs.html">Usar con discord.js</a>
+          <p class="nav-title">Referencia</p>
+          <a href="./api.html">Referencia completa</a>
+        </div>
+      </aside>
+      <main>
+        <p class="eyebrow">Guía · 5 minutos</p>
+        <h1>Inicio rápido</h1>
+        <span class="version">Versión {{packageVersion}}</span>
+        <p class="lede">Instala el paquete, impórtalo en Node.js y llama a un helper. Las utilidades locales no necesitan conexión; los helpers de API sí requieren Internet.</p>
+
+        <section id="install">
+          <h2>Instalación</h2>
+          <pre><code>npm install discord-utilities-js</code></pre>
+          <p>Se requiere Node.js 18 o posterior. El paquete no tiene dependencias de ejecución.</p>
+        </section>
+
+        <section id="first-call">
+          <h2>Primera llamada</h2>
+          <p>En un archivo CommonJS, carga la exportación predeterminada. Este helper local no hace peticiones HTTP:</p>
+          <pre><code>const utils = require("discord-utilities-js");
+
+console.log(utils.eightball());
+console.log(utils.splitmessage("Un mensaje largo", 1800));</code></pre>
+          <p>Para los helpers remotos, usa <code>await</code> y gestiona los errores. Las peticiones pueden fallar por problemas de red, timeout o el servicio externo.</p>
+          <pre><code>const utils = require("discord-utilities-js");
+
+async function mostrarImagenDePerro() {
+  try {
+    const imageUrl = await utils.dog();
+    console.log(imageUrl);
+  } catch (error) {
+    if (error instanceof utils.ApiError) {
+      console.error("No se pudo acceder al servicio de imágenes:", error.message);
+      return;
+    }
+    throw error;
+  }
+}
+
+mostrarImagenDePerro();</code></pre>
+        </section>
+
+        <section id="next">
+          <h2>Siguientes pasos</h2>
+          <p>Para una integración completa con un bot, consulta <a href="./discordjs.html">Usar con discord.js</a>. Para conocer cada export, parámetro y tipo de retorno, continúa con la <a href="./api.html">referencia de API</a>.</p>
+        </section>
+        <footer class="footer">Inicio rápido de discord-utilities-js {{packageVersion}} · <a href="./index.html">Inicio de la documentación</a></footer>
+      </main>
+      <aside class="page-toc" aria-label="En esta página"><p>En esta página</p><nav id="page-toc"></nav></aside>
+    </div>
+  </body>
+</html>

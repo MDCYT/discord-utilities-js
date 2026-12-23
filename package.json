@@ -1,6 +1,6 @@
 {
   "name": "discord-utilities-js",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Small dependency-free utilities and current API helpers for Discord bots and Node.js projects.",
   "repository": {
     "type": "git",

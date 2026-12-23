@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A complete runnable discord.js bot example using discord-utilities-js commands.">
+    <title>Using discord.js | discord-utilities-js</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./search.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">discord-utilities-js</a>
+      <span class="tagline">Documentation</span>
+      <label class="search">
+        <span class="visually-hidden">Search documentation</span>
+        <input id="doc-search" type="search" placeholder="Search documentation" autocomplete="off" aria-controls="search-results">
+      </label>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></div>
+      <nav class="languages" aria-label="Language">
+        <a href="./discordjs.html" aria-current="page">English</a>
+        <a href="./es/discordjs.html">Español</a>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Documentation navigation">
+        <div>
+          <p class="nav-title">Guides</p>
+          <a href="./index.html">Overview</a>
+          <a href="./quick-start.html">Quick start</a>
+          <a href="./discordjs.html" aria-current="page">Using discord.js</a>
+          <p class="nav-title">Reference</p>
+          <a href="./api.html">Full API reference</a>
+        </div>
+      </aside>
+      <main>
+        <p class="eyebrow">Guide · discord.js v14+</p>
+        <h1>Use discord-utilities-js in a discord.js bot</h1>
+        <span class="version">Version {{packageVersion}}</span>
+        <p class="lede">This complete CommonJS example adds <code>!dog</code> for a remote dog image and <code>!8ball</code> for a local answer. discord.js owns the Discord connection; this package only supplies utility results.</p>
+
+        <section id="requirements">
+          <h2>Requirements</h2>
+          <ol>
+            <li>Use Node.js 18 or newer and install both packages:</li>
+          </ol>
+          <pre><code>npm init -y
+npm install discord.js discord-utilities-js</code></pre>
+          <ol start="2">
+            <li>Create a Discord application and add a bot in the Discord Developer Portal.</li>
+            <li>Enable the privileged <strong>Message Content Intent</strong> for the bot in the portal. The example uses prefix commands and needs this intent to read message text.</li>
+            <li>In OAuth2 URL Generator, select the <code>bot</code> scope and the View Channels and Send Messages permissions, then use the generated invite link. Do not grant Administrator just for this example.</li>
+          </ol>
+          <p>Keep the bot token secret. Set it in the shell for this run rather than putting it in the source file or committing it to your project.</p>
+        </section>
+
+        <section id="bot-file">
+          <h2>Create <code>index.js</code></h2>
+          <pre><code>const { Client, Events, GatewayIntentBits } = require("discord.js");
+const utils = require("discord-utilities-js");
+
+const token = process.env.DISCORD_TOKEN;
+if (!token) {
+  throw new Error("Set the DISCORD_TOKEN environment variable before starting the bot.");
+}
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+  ],
+});
+
+client.once(Events.ClientReady, (readyClient) =&gt; {
+  console.log(`Ready as ${readyClient.user.tag}`);
+});
+
+client.on(Events.MessageCreate, (message) =&gt; {
+  handleMessage(message).catch((error) =&gt; {
+    console.error("Message handler failed:", error);
+  });
+});
+
+async function handleMessage(message) {
+  if (message.author.bot || !message.inGuild()) return;
+
+  const command = message.content.trim().toLowerCase();
+
+  if (command === "!8ball") {
+    await message.reply({
+      content: utils.eightball(),
+      allowedMentions: { repliedUser: false },
+    });
+    return;
+  }
+
+  if (command !== "!dog") return;
+
+  try {
+    const imageUrl = await utils.dog();
+    await message.reply({
+      content: imageUrl,
+      allowedMentions: { repliedUser: false },
+    });
+  } catch (error) {
+    console.error("Could not fetch a dog image:", error);
+    await message.reply({
+      content: "The image service is temporarily unavailable. Try again later.",
+      allowedMentions: { repliedUser: false },
+    });
+  }
+}
+
+client.login(token).catch((error) =&gt; {
+  console.error("Discord login failed:", error);
+  process.exitCode = 1;
+});</code></pre>
+          <p>The remote <code>!dog</code> command can fail if the third-party API is unavailable. The catch reports the error and sends a user-friendly message; local <code>!8ball</code> does not make a network request.</p>
+        </section>
+
+        <section id="run">
+          <h2>Set the token and run</h2>
+          <p>In PowerShell, set the token for the current terminal session and start the bot:</p>
+          <pre><code>$env:DISCORD_TOKEN = "paste-your-bot-token-here"
+node index.js</code></pre>
+          <p>On macOS or Linux, use <code>export DISCORD_TOKEN="paste-your-bot-token-here"</code> and then <code>node index.js</code>. Once connected, try <code>!8ball</code> or <code>!dog</code> in a server channel the bot can access.</p>
+          <div class="note"><strong>Never share or commit your token.</strong> If it is exposed, reset it in the Developer Portal immediately. This package does not need or receive the token.</div>
+        </section>
+
+        <section id="next">
+          <h2>Next steps</h2>
+          <p>See the <a href="./api.html">API reference</a> for all helpers and their return types. Review <a href="./index.html#errors">error handling and service limitations</a> before using remote helpers in production.</p>
+        </section>
+        <footer class="footer">discord.js guide for discord-utilities-js {{packageVersion}} · <a href="./index.html">Documentation home</a></footer>
+      </main>
+      <aside class="page-toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
+    </div>
+  </body>
+</html>

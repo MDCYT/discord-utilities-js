@@ -4,13 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Developer guide for discord-utilities-js: install, use and type the Node.js helpers in Discord bots.">
-    <title>Developer guide | discord-utilities-js</title>
+    <title>Documentation | discord-utilities-js</title>
     <link rel="stylesheet" href="./styles.css">
+    <script src="./search.js" defer></script>
   </head>
   <body>
     <header class="topbar">
       <a class="brand" href="./index.html">discord-utilities-js</a>
-      <span class="tagline">Developer handbook</span>
+      <span class="tagline">Documentation</span>
+      <label class="search">
+        <span class="visually-hidden">Search documentation</span>
+        <input id="doc-search" type="search" placeholder="Search documentation" autocomplete="off" aria-controls="search-results">
+      </label>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Search results" hidden></div>
       <nav class="languages" aria-label="Language">
         <a href="./index.html" aria-current="page">English</a>
         <a href="./es/index.html">Español</a>
@@ -19,22 +25,28 @@
     <div class="layout">
       <aside class="sidebar" aria-label="Documentation navigation">
         <div>
-          <p class="nav-title">Start</p>
-          <a href="#overview">Overview</a>
-          <a href="#install">Install and import</a>
-          <a href="#discordjs">Discord.js example</a>
+          <p class="nav-title">Guides</p>
+          <a href="./index.html" aria-current="page">Overview</a>
+          <a href="./quick-start.html">Quick start</a>
+          <a href="./discordjs.html">Using discord.js</a>
+          <p class="nav-title">Reference</p>
+          <a href="./api.html">Full API reference</a>
+          <p class="nav-title">More</p>
           <a href="#typescript">TypeScript</a>
-          <p class="nav-title">Using the package</p>
           <a href="#errors">Errors and reliability</a>
           <a href="#limits">Limits and security</a>
-          <a href="./api.html">Full API reference</a>
         </div>
       </aside>
       <main>
         <p class="eyebrow">Node.js library · no runtime dependencies</p>
-        <h1>Small helpers for the work around your Discord bot.</h1>
+        <h1>Documentation</h1>
         <span class="version">Current package version: {{packageVersion}}</span>
         <p class="lede">Use local utilities for messages and text, or call optional public endpoints for animal content, Pokémon data, and image effects. This library complements your bot framework; it is not a Discord client.</p>
+        <div class="guide-links" aria-label="Start using the package">
+          <a class="guide-link" href="./quick-start.html"><strong>Quick start</strong><span>Install the package and make your first call.</span></a>
+          <a class="guide-link" href="./discordjs.html"><strong>Use with discord.js</strong><span>Run a complete bot example with a utility command.</span></a>
+          <a class="guide-link" href="./api.html"><strong>API reference</strong><span>Browse exports, parameters, return values, and errors.</span></a>
+        </div>
 
         <section id="overview">
           <h2>What it does</h2>
@@ -44,48 +56,12 @@
 
         <section id="install">
           <h2>Install and import</h2>
-          <pre><code>npm install discord-utilities-js</code></pre>
-          <p>Node.js 18 or newer is required. There are no runtime dependencies.</p>
-          <pre><code>const utils = require("discord-utilities-js");
-
-const imageUrl = await utils.dog();
-console.log(imageUrl);</code></pre>
-          <p>CommonJS is the package's native format. Node.js ESM can import its default export:</p>
-          <pre><code>import utils from "discord-utilities-js";
-
-const fact = await utils.catfact();</code></pre>
+          <p>Use Node.js 18 or newer. CommonJS is the native format; Node.js ESM can import the default export. For installation commands and a first call, follow the <a href="./quick-start.html">quick-start guide</a>.</p>
         </section>
 
         <section id="discordjs">
           <h2>Use in a Discord.js bot</h2>
-          <p>This example shows the integration boundary: your bot receives and sends Discord messages; the helper returns text or a URL. Never put a bot token in source code or pass one to this library.</p>
-          <pre><code>const { Client, GatewayIntentBits } = require("discord.js");
-const utils = require("discord-utilities-js");
-
-const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent],
-});
-
-client.on("messageCreate", async (message) =&gt; {
-  if (message.author.bot || message.content !== "!dog") return;
-  try {
-    const imageUrl = await utils.dog();
-    await message.reply(imageUrl);
-  } catch (error) {
-    console.error("Could not fetch a dog image:", error);
-    await message.reply("The image service is temporarily unavailable.");
-  }
-});
-
-client.login(process.env.DISCORD_TOKEN);</code></pre>
-          <p>Configure intents, permissions, command handling, and secret storage according to your bot. This package does not change Discord rate limits or bypass API access rules.</p>
-          <h3>Keep a long response within Discord's message limit</h3>
-          <pre><code>const parts = utils.splitmessage(longText); // at most 2,000 UTF-16 code units each
-for (const part of parts) {
-  await message.channel.send(part);
-}</code></pre>
-          <p><code>splitmessage</code> returns text chunks in order and preserves their concatenated contents. Its limit counts UTF-16 code units (the length JavaScript and Discord use); it never cuts a surrogate pair. A limit smaller than a character's UTF-16 width throws <code>RangeError</code>. It does not send messages, add pagination, or split at word boundaries.</p>
+          <p>This package complements your bot framework; it does not connect to Discord or send messages. See the <a href="./discordjs.html">complete discord.js example</a> for a runnable bot, environment-based token setup, and error handling.</p>
         </section>
 
         <section id="typescript">
@@ -135,14 +111,9 @@ try {
           <p>For exact parameters, return types, upstream routes, and per-function validation, see the <a href="./api.html">complete API reference</a>.</p>
         </section>
 
-        <section id="publishing">
-          <h2>Documentation updates and releases</h2>
-          <p>The site is plain static HTML and CSS. GitHub Actions builds it from <code>docs/</code> and inserts the exact version from <code>package.json</code>; pushes to <code>main</code> and published GitHub Releases deploy the site automatically. Pull requests build and test the site without publishing it.</p>
-          <p>For the first deployment, enable GitHub Pages for the repository and choose <strong>GitHub Actions</strong> as the Pages build and deployment source in repository settings. The workflow does not publish an npm package; npm publishing remains a separate release workflow.</p>
-        </section>
-
-        <footer class="footer">Documentation for discord-utilities-js {{packageVersion}} · <a href="https://github.com/MDCYT/discord-utilities-js">Source repository</a> · <a href="./es/index.html">Leer en español</a></footer>
+        <footer class="footer">discord-utilities-js {{packageVersion}} · <a href="https://github.com/MDCYT/discord-utilities-js">Source repository</a> · <a href="./es/index.html">Leer en español</a></footer>
       </main>
+      <aside class="page-toc" aria-label="On this page"><p>On this page</p><nav id="page-toc"></nav></aside>
     </div>
   </body>
 </html>
