@@ -1,149 +1,173 @@
-const fetch = require("node-fetch");
+"use strict";
 
-module.exports = {
-  dog: async function () {
-    let dataAPI = await fetch("https://no-api-key.com/api/v2/animals/dog").then(
-      (res) => res.json()
-    );
+const { randomInt, randomUUID } = require("node:crypto");
+const { ApiError, apiUrl, requestJson } = require("./http");
+const { version } = require("../package.json");
 
-    return dataAPI.image;
-  },
-  dogfact: async function () {
-    let dataAPI = await fetch("https://no-api-key.com/api/v2/animals/dog").then(
-      (res) => res.json()
-    );
+const ANIMALS = {
+  dog: "dog",
+  cat: "cat",
+  fox: "fox",
+  bird: "bird",
+  panda: "panda",
+  redpanda: "red_panda",
+  koala: "koala",
+};
 
-    return dataAPI.fact;
-  },
-  cat: async function () {
-    let dataAPI = await fetch("https://no-api-key.com/api/v2/animals/cat").then(
-      (res) => res.json()
-    );
+const FACTS = {
+  dog: "dog",
+  cat: "cat",
+  fox: "fox",
+  bird: "bird",
+  panda: "panda",
+  redpanda: "red_panda",
+  koala: "koala",
+};
 
-    return dataAPI.image;
-  },
-  catfact: async function () {
-    let dataAPI = await fetch("https://no-api-key.com/api/v2/animals/cat").then(
-      (res) => res.json()
-    );
+const BEAR_FACTS = [
+  "Polar bears have black skin beneath their white-looking fur.",
+  "A bear's sense of smell is exceptionally strong and helps it find food.",
+  "Most bears can climb trees, though ability varies by species.",
+];
 
-    return dataAPI.fact;
-  },
-  bear: async function () {
-    let dataAPI = await fetch(
-      "https://no-api-key.com/api/v2/animals/bear"
-    ).then((res) => res.json());
+const PASSWORD_CHARACTERS =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789*!@#$%^&/().,?[]{}";
 
-    return dataAPI.image;
-  },
-  bearfact: async function () {
-    let dataAPI = await fetch(
-      "https://no-api-key.com/api/v2/animals/bear"
-    ).then((res) => res.json());
+function requireString(value, name) {
+  if (typeof value !== "string") {
+    throw new TypeError(`${name} must be a string.`);
+  }
+  return value;
+}
 
-    return dataAPI.fact;
-  },
-  panda: async function () {
-    let dataAPI = await fetch(
-      "https://no-api-key.com/api/v2/animals/panda"
-    ).then((res) => res.json());
+function requireImageUrl(value) {
+  requireString(value, "image");
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new TypeError("image must be a valid HTTP or HTTPS URL.");
+  }
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    throw new TypeError("image must be a valid HTTP or HTTPS URL.");
+  }
+  return url.toString();
+}
 
-    return dataAPI.image;
-  },
-  pandafact: async function () {
-    let dataAPI = await fetch(
-      "https://no-api-key.com/api/v2/animals/panda"
-    ).then((res) => res.json());
+function randomPassword(length = 8) {
+  if (typeof length === "string" && /^\d+$/.test(length)) {
+    length = Number(length);
+  }
+  if (!Number.isSafeInteger(length) || length < 1 || length > 1024) {
+    throw new RangeError("Password length must be an integer from 1 to 1024.");
+  }
 
-    return dataAPI.fact;
-  },
-  fox: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/img/fox`).then(
-      (res) => res.json()
-    );
+  return Array.from({ length }, () =>
+    PASSWORD_CHARACTERS.charAt(randomInt(PASSWORD_CHARACTERS.length)),
+  ).join("");
+}
 
-    return dataAPI.link;
-  },
-  foxfact: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/facts/fox`).then(
-      (res) => res.json()
-    );
+function encodeBinary(text) {
+  requireString(text, "text");
+  return Array.from(Buffer.from(text, "utf8"), (byte) =>
+    byte.toString(2).padStart(8, "0"),
+  ).join(" ");
+}
 
-    return dataAPI.fact;
-  },
-  bird: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/img/birb`).then(
-      (res) => res.json()
-    );
+function decodeBinary(binary) {
+  requireString(binary, "binary");
+  if (binary.trim() === "") {
+    return "";
+  }
 
-    return dataAPI.link;
-  },
-  birdfact: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/facts/bird`).then(
-      (res) => res.json()
-    );
-
-    return dataAPI.fact;
-  },
-  koala: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/img/koala`).then(
-      (res) => res.json()
-    );
-
-    return dataAPI.link;
-  },
-  koalafact: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/facts/koala`).then(
-      (res) => res.json()
-    );
-
-    return dataAPI.fact;
-  },
-  redpanda: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/img/red_panda`).then(
-      (res) => res.json()
-    );
-
-    return dataAPI.link;
-  },
-  password: function (howmanycaracters = 8) {
-    if (typeof howmanycaracters !== "number" && typeof howmanycaracters !== "string") return "Error: Please enter a number or string";
-    password = "";
-    let characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789*!@#$%^&/().,?[]{}";
-    howmanycaracters = parseInt(howmanycaracters);
-    for (let i = 0; i < howmanycaracters; i++) {
-      password += characters.charAt(
-        Math.floor(Math.random() * characters.length)
-      );
+  const bytes = binary.trim().split(/\s+/).map((part) => {
+    if (!/^[01]{8}$/.test(part)) {
+      throw new TypeError("Binary input must contain 8-bit bytes separated by spaces.");
     }
-    return password;
-  },
-  fliptext: function (text) {
-    if (typeof text !== "string") return "Error: Please enter a string";
-    let newtext = text.split("").reverse().join("");
-    return newtext;
-  },
-  binary: function (text) {
-    if (typeof text !== "string") return "Error: Please enter a string";
-    // Convert text to binary
-    let binary = "";
-    for (let i = 0; i < text.length; i++) {
-      binary += text.charCodeAt(i).toString(2) + " ";
+    return Number.parseInt(part, 2);
+  });
+  return Buffer.from(bytes).toString("utf8");
+}
+
+function encodeBase64(text) {
+  requireString(text, "text");
+  return Buffer.from(text, "utf8").toString("base64");
+}
+
+function decodeBase64(text) {
+  requireString(text, "text");
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(text)) {
+    throw new TypeError("Input must be valid standard Base64.");
+  }
+  return Buffer.from(text, "base64").toString("utf8");
+}
+
+function imageEffect(path, image) {
+  return apiUrl(path, { avatar: requireImageUrl(image) }).toString();
+}
+
+function animalImage(animal) {
+  return async function getAnimalImage() {
+    const data = await requestJson(apiUrl(`/img/${ANIMALS[animal]}`));
+    if (!data || typeof data.link !== "string") {
+      throw new TypeError(`The animal API returned no image for ${animal}.`);
     }
-    return binary;
-  },
-  decodebinary: function (text) {
-    if (typeof text !== "string") return "Error: Please enter a string";
-    // Convert binary to text
-    let binary = text.split(" ");
-    let textdecoded = "";
-    for (let i = 0; i < binary.length; i++) {
-      textdecoded += String.fromCharCode(parseInt(binary[i], 2));
+    return data.link;
+  };
+}
+
+function animalFact(animal) {
+  return async function getAnimalFact() {
+    const data = await requestJson(apiUrl(`/facts/${FACTS[animal]}`));
+    if (!data || typeof data.fact !== "string") {
+      throw new TypeError(`The animal API returned no fact for ${animal}.`);
     }
-    return textdecoded;
+    return data.fact;
+  };
+}
+
+async function apiLink(path) {
+  const data = await requestJson(apiUrl(path));
+  if (!data || typeof data.link !== "string") {
+    throw new TypeError(`The API returned no image for ${path}.`);
+  }
+  return data.link;
+}
+
+function hexColor(value) {
+  requireString(value, "color");
+  const color = value.replace(/^#/, "");
+  if (!/^[\da-fA-F]{6}$/.test(color)) {
+    throw new TypeError("color must be a 6-digit hexadecimal value.");
+  }
+  return color.toUpperCase();
+}
+
+const api = {
+  dog: animalImage("dog"),
+  dogfact: animalFact("dog"),
+  cat: animalImage("cat"),
+  catfact: animalFact("cat"),
+  fox: animalImage("fox"),
+  foxfact: animalFact("fox"),
+  bird: animalImage("bird"),
+  birdfact: animalFact("bird"),
+  panda: animalImage("panda"),
+  pandafact: animalFact("panda"),
+  redpanda: animalImage("redpanda"),
+  redpandafact: animalFact("redpanda"),
+  koala: animalImage("koala"),
+  koalafact: animalFact("koala"),
+  bear: async () => "https://placebear.com/640/480",
+  bearfact: () => BEAR_FACTS[randomInt(BEAR_FACTS.length)],
+  password: randomPassword,
+  fliptext(text) {
+    return Array.from(requireString(text, "text")).reverse().join("");
   },
-  eightball: function () {
-    let answers = [
+  binary: encodeBinary,
+  decodebinary: decodeBinary,
+  eightball() {
+    const answers = [
       "It is certain",
       "It is decidedly so",
       "Without a doubt",
@@ -154,7 +178,7 @@ module.exports = {
       "Outlook good",
       "Yes",
       "Signs point to yes",
-      "Reply hazy try again",
+      "Reply hazy, try again",
       "Ask again later",
       "Better not tell you now",
       "Cannot predict now",
@@ -165,196 +189,54 @@ module.exports = {
       "Outlook not so good",
       "Very doubtful",
     ];
-    return answers[Math.floor(Math.random() * answers.length)];
+    return answers[randomInt(answers.length)];
   },
-  car: async function () {
-    let dataAPI = await fetch(`https://no-api-key.com/api/v2/car`).then((res) =>
-      res.json()
-    );
-
-    return dataAPI.image;
-  },
-  hug: async function () {
-    let dataAPI = await fetch(`https://no-api-key.com/api/v2/hug`).then((res) =>
-      res.json()
-    );
-
-    return dataAPI.image;
-  },
-  kiss: async function () {
-    let dataAPI = await fetch(`https://no-api-key.com/api/v2/kiss`).then(
-      (res) => res.json()
-    );
-
-    return dataAPI.image;
-  },
-  wink: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/animu/wink`).then(
-      (res) => res.json()
-    );
-
-    return dataAPI.link;
-  },
-  pokedex: async function (pokemon) {
-    if (!pokemon)
-      return "Please enter the pokemon you want me to search, for more information you can consult: https://www.npmjs.com/package/discord-utilities-js";
-
-    let dataAPI = await fetch(
-      `https://some-random-api.ml/pokedex?pokemon=${pokemon.replace(
-        " ",
-        "%20"
-      )}`
-    ).then((res) => res.json());
-
-    if (dataAPI.error) return dataAPI.error;
-
-    if (!dataAPI.name) return "An error has occurred";
-
-    return dataAPI;
-  },
-  base64: function (text) {
-    if (typeof text !== "string") return "Error: Please enter a string";
-    let base64 = Buffer.from(text).toString("base64");
-    return base64;
-  },
-  decodebase64: function (text) {
-    if (typeof text !== "string") return "Error: Please enter a string";
-    let base64 = Buffer.from(text, "base64").toString("ascii");
-    return base64;
-  },
-  meme: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/meme`).then((res) =>
-      res.json()
-    );
-
-    return dataAPI.image;
-  },
-  color: async function (color) {
-    function isColor(sNum) {
-      return (
-        typeof sNum === "string" &&
-        sNum.length === 6 &&
-        !isNaN(parseInt(sNum, 16))
-      );
+  hug: () => apiLink("/animu/hug"),
+  kiss: () => apiLink("/animu/kiss"),
+  wink: () => apiLink("/animu/wink"),
+  pat: () => apiLink("/animu/pat"),
+  pokedex: async (pokemon) => {
+    requireString(pokemon, "pokemon");
+    if (!pokemon.trim()) {
+      throw new TypeError("pokemon must not be empty.");
     }
-
-    const newcolor = color.replace("#", "");
-
-    if (!color) return "Please enter a hexadecimal color";
-
-    if (!isColor(newcolor)) return "Please enter a valid hexadecimal color";
-
-    return `https://api.alexflipnote.dev/colour/image/${newcolor}`;
+    return requestJson(apiUrl("/pokemon/pokedex", { pokemon: pokemon.trim() }));
   },
-  gradientcolor: async function (color) {
-    function isColor(sNum) {
-      return (
-        typeof sNum === "string" &&
-        sNum.length === 6 &&
-        !isNaN(parseInt(sNum, 16))
-      );
+  base64: encodeBase64,
+  decodebase64: decodeBase64,
+  color: async (color) => {
+    const hex = hexColor(color);
+    return apiUrl("/canvas/colorviewer", { hex }).toString();
+  },
+  gradientcolor: async (color) => {
+    const hex = hexColor(color);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="200"><defs><linearGradient id="g"><stop stop-color="#${hex}"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  },
+  gay: async (image) => imageEffect("/canvas/overlay/gay", image),
+  glass: async (image) => imageEffect("/canvas/overlay/glass", image),
+  wasted: async (image) => imageEffect("/canvas/overlay/wasted", image),
+  triggered: async (image) => imageEffect("/canvas/overlay/triggered", image),
+  pixelate: async (image) => imageEffect("/canvas/filter/pixelate", image),
+  sepia: async (image) => imageEffect("/canvas/filter/sepia", image),
+  invert: async (image) => imageEffect("/canvas/filter/invert", image),
+  grayscale: async (image) => imageEffect("/canvas/filter/greyscale", image),
+  youtubecomment: async (comment, username, image) => {
+    requireString(comment, "comment");
+    requireString(username, "username");
+    if (!comment.trim() || !username.trim()) {
+      throw new TypeError("comment and username must not be empty.");
     }
-
-    const newcolor = color.replace("#", "");
-
-    if (!color) return "Please enter a hexadecimal color";
-
-    if (!isColor(newcolor)) return "Please enter a valid hexadecimal color";
-
-    return `https://api.alexflipnote.dev/colour/image/gradient/${newcolor}`;
+    return apiUrl("/canvas/misc/youtube-comment", {
+      comment,
+      username,
+      avatar: requireImageUrl(image),
+    }).toString();
   },
-  pat: async function () {
-    let dataAPI = await fetch(`https://some-random-api.ml/animu/pat`).then(
-      (res) => res.json()
-    );
-
-    return dataAPI.link;
-  },
-  gay: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/gay?avatar=${image}`;
-  },
-  glass: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/glass?avatar=${image}`;
-  },
-  wasted: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/wasted?avatar=${image}`;
-  },
-  triggered: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/triggered?avatar=${image}`;
-  },
-  pixelate: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/pixelate?avatar=${image}`;
-  },
-  youtubecomment: async function (comment, username, image) {
-    if (!comment)
-      return "You must put a message that you want to go out, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-    if (!username)
-      return "You must put a username that you want to go out, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    const newcomment = comment.replace(" ", "%20");
-    const newusername = username.replace(" ", "%20");
-
-    return `https://some-random-api.ml/canvas/youtube-comment?comment=${newcomment}&username=${newusername}&avatar=${image}`;
-  },
-  discordbottoken: async function () {
-    // Say a random and fake discord bot token
-    // Example Discord Token: Nzk4MjM0MTY3OTkzMDQwOTM2.X_yDgA.PRxc17D0kHZY-gPtjgTCqhQytu4
-
-    let characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
-    let token = "";
-    for (let i = 0; i < 25; i++) {
-      token += characters.charAt(Math.floor(Math.random() * characters.length));
-    }
-    token += ".";
-    for (let i = 0; i < 7; i++) {
-      token += characters.charAt(Math.floor(Math.random() * characters.length));
-    }
-    token += ".";
-    for (let i = 0; i < 28; i++) {
-      token += characters.charAt(Math.floor(Math.random() * characters.length));
-    }
-
-    return token;
-
-  },
-  sepia: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/sepia?avatar=${image}`;
-  },
-  invert: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/invert?avatar=${image}`;
-  },
-  grayscale: async function (image) {
-    if (!image)
-      return "You must put the link of an image that you want to edit, for more information you can read: https://www.npmjs.com/package/discord-utilities-js";
-
-    return `https://some-random-api.ml/canvas/greyscale?avatar=${image}`;
-  },
-  version: function () {
-   var { version } = require('../package.json');
-
-    return version;
-  },
+  discordbottoken: async () => `FAKE_DISCORD_TOKEN_DO_NOT_USE_${randomUUID()}`,
+  version: () => version,
 };
+
+api.ApiError = ApiError;
+
+module.exports = api;
