@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Complete function-by-function API reference for discord-utilities-js.">
+    <title>API reference | discord-utilities-js</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">discord-utilities-js</a>
+      <span class="tagline">API reference</span>
+      <nav class="languages" aria-label="Language">
+        <a href="./api.html" aria-current="page">English</a>
+        <a href="./es/api.html">Español</a>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="API navigation">
+        <div>
+          <p class="nav-title">Reference</p>
+          <a href="./index.html">Developer guide</a>
+          <a href="#animals">Animals</a>
+          <a href="#local">Local helpers</a>
+          <a href="#interactions">Interactions</a>
+          <a href="#pokemon">Pokémon</a>
+          <a href="#images">Images and effects</a>
+          <a href="#errors">Errors</a>
+        </div>
+      </aside>
+      <main>
+        <p class="eyebrow">Public exports</p>
+        <h1>API reference</h1>
+        <span class="version">Version {{packageVersion}}</span>
+        <p class="lede">Import the default CommonJS export with <code>const utils = require("discord-utilities-js")</code>. Return types below distinguish local values from promises. All parameter names and export spellings are case-sensitive.</p>
+        <p>Remote helpers use HTTPS endpoints and need an internet connection. Every remote request times out after 10 seconds. See <a href="./index.html#errors">error handling and limitations</a> before using them in a bot event handler.</p>
+
+        <section id="animals">
+          <h2>Animal images and facts</h2>
+          <p>Each image function resolves to the API's <code>link</code> string; each fact function resolves to the API's <code>fact</code> string. They accept no arguments and reject with <code>ApiError</code> for request/service failures, or <code>TypeError</code> if the successful response is missing its expected string field.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parameters</th><th>Returns</th><th>Route / notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>dog()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/dog</code>; image URL.</td></tr>
+              <tr><td><code>dogfact()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/dog</code>; fact text.</td></tr>
+              <tr><td><code>cat()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/cat</code>; image URL.</td></tr>
+              <tr><td><code>catfact()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/cat</code>; fact text.</td></tr>
+              <tr><td><code>fox()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/fox</code>; image URL.</td></tr>
+              <tr><td><code>foxfact()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/fox</code>; fact text.</td></tr>
+              <tr><td><code>bird()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/bird</code>; image URL.</td></tr>
+              <tr><td><code>birdfact()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/bird</code>; fact text.</td></tr>
+              <tr><td><code>panda()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/panda</code>; image URL.</td></tr>
+              <tr><td><code>pandafact()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/panda</code>; fact text.</td></tr>
+              <tr><td><code>redpanda()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/red_panda</code>; image URL.</td></tr>
+              <tr><td><code>redpandafact()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/red_panda</code>; fact text.</td></tr>
+              <tr><td><code>koala()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/koala</code>; image URL.</td></tr>
+              <tr><td><code>koalafact()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/koala</code>; fact text.</td></tr>
+              <tr><td><code>bear()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td>Resolves to the fixed PlaceBear URL <code>https://placebear.com/640/480</code>; no API call is made by this helper.</td></tr>
+              <tr><td><code>bearfact()</code></td><td>None</td><td><code>string</code></td><td>Selects one fact from a small bundled list; no network request.</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <section id="local">
+          <h2>Local utilities</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parameters</th><th>Returns</th><th>Behavior and validation</th></tr></thead>
+            <tbody>
+              <tr><td><code>password(length?)</code></td><td><code>length</code>: integer 1–1024; defaults to 8. A decimal-digit string is also accepted.</td><td><code>string</code></td><td>Cryptographically generated characters. Invalid lengths throw <code>RangeError</code>; no network call.</td></tr>
+              <tr><td><code>fliptext(text)</code></td><td><code>text</code>: string.</td><td><code>string</code></td><td>Reverses Unicode code points. Non-string input throws <code>TypeError</code>; grapheme clusters are not kept together.</td></tr>
+              <tr><td><code>splitmessage(text, limit?)</code></td><td><code>text</code>: string. <code>limit</code>: integer 1–2000 UTF-16 code units; defaults to 2000.</td><td><code>string[]</code></td><td>Splits without losing characters or cutting surrogate pairs; returned chunks stay within the limit. A limit too small for a code point in the input throws <code>RangeError</code>. Empty input returns <code>[]</code>. It may split words or lines and does not send messages. Non-string input throws <code>TypeError</code>.</td></tr>
+              <tr><td><code>binary(text)</code></td><td><code>text</code>: string.</td><td><code>string</code></td><td>Encodes UTF-8 bytes as space-separated 8-bit binary. Non-string input throws <code>TypeError</code>.</td></tr>
+              <tr><td><code>decodebinary(binary)</code></td><td><code>binary</code>: string of 8-bit groups separated by whitespace.</td><td><code>string</code></td><td>Decodes UTF-8; empty/whitespace-only input returns <code>""</code>. Malformed groups throw <code>TypeError</code>; invalid UTF-8 bytes use Node's replacement character.</td></tr>
+              <tr><td><code>base64(text)</code></td><td><code>text</code>: string.</td><td><code>string</code></td><td>Encodes the UTF-8 text with standard Base64. Non-string input throws <code>TypeError</code>.</td></tr>
+              <tr><td><code>decodebase64(text)</code></td><td><code>text</code>: canonical padded standard Base64 string; empty string is allowed.</td><td><code>string</code></td><td>Decodes UTF-8. Invalid alphabet or padding throws <code>TypeError</code>; invalid UTF-8 bytes use Node's replacement character.</td></tr>
+              <tr><td><code>eightball()</code></td><td>None</td><td><code>string</code></td><td>Returns one of 20 bundled Magic 8 Ball answers; no network call.</td></tr>
+              <tr><td><code>version()</code></td><td>None</td><td><code>string</code></td><td>Returns the installed package version.</td></tr>
+              <tr><td><code>discordbottoken()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td>Resolves to a random, unmistakably fake <code>FAKE_DISCORD_TOKEN_DO_NOT_USE_…</code> string. It is not a credential and cannot authenticate a bot.</td></tr>
+            </tbody>
+          </table></div>
+          <pre><code>utils.splitmessage("one two three", 5); // ["one t", "wo th", "ree"]
+utils.decodebinary(utils.binary("Hi 🌎")); // "Hi 🌎"</code></pre>
+        </section>
+
+        <section id="interactions">
+          <h2>Interaction images</h2>
+          <p>These no-argument methods request an image and resolve to its URL string. They use Some Random API; service errors and timeouts reject with <code>ApiError</code>.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parameters</th><th>Returns</th><th>Route</th></tr></thead>
+            <tbody>
+              <tr><td><code>hug()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/hug</code></td></tr>
+              <tr><td><code>kiss()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/kiss</code></td></tr>
+              <tr><td><code>wink()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/wink</code></td></tr>
+              <tr><td><code>pat()</code></td><td>None</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/pat</code></td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <section id="pokemon">
+          <h2>Pokémon data</h2>
+          <h3><code>pokedex(pokemon)</code></h3>
+          <p><strong>Parameter:</strong> <code>pokemon</code> must be a non-empty string; surrounding whitespace is trimmed. <strong>Returns:</strong> <code>Promise&lt;unknown&gt;</code>, the JSON body from <code>/pokemon/pokedex?pokemon=…</code>. The upstream response schema is not guaranteed by this package, so validate fields before using them. Empty or non-string input throws <code>TypeError</code>; API and network failures reject with <code>ApiError</code>.</p>
+          <pre><code>const result = await utils.pokedex("pikachu");
+if (typeof result === "object" &amp;&amp; result !== null) {
+  console.log(result);
+}</code></pre>
+        </section>
+
+        <section id="images">
+          <h2>Image URLs and effects</h2>
+          <p>Effects resolve to a URL string; they do not download or validate the remote image contents. Input must be a valid HTTP(S) URL without embedded username/password. The source must be reachable by the API service; image effects expect PNG input. Invalid inputs throw <code>TypeError</code>; API failures reject with <code>ApiError</code>.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parameters</th><th>Returns</th><th>Behavior</th></tr></thead>
+            <tbody>
+              <tr><td><code>gay(image)</code></td><td><code>image</code>: HTTP(S) image URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay route <code>/canvas/overlay/gay</code>.</td></tr>
+              <tr><td><code>glass(image)</code></td><td>Same URL requirements.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay route <code>/canvas/overlay/glass</code>.</td></tr>
+              <tr><td><code>wasted(image)</code></td><td>Same URL requirements.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay route <code>/canvas/overlay/wasted</code>.</td></tr>
+              <tr><td><code>triggered(image)</code></td><td>Same URL requirements.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay route <code>/canvas/overlay/triggered</code>.</td></tr>
+              <tr><td><code>pixelate(image)</code></td><td>Same URL requirements.</td><td><code>Promise&lt;string&gt;</code></td><td>Filter route <code>/canvas/filter/pixelate</code>.</td></tr>
+              <tr><td><code>sepia(image)</code></td><td>Same URL requirements.</td><td><code>Promise&lt;string&gt;</code></td><td>Filter route <code>/canvas/filter/sepia</code>.</td></tr>
+              <tr><td><code>invert(image)</code></td><td>Same URL requirements.</td><td><code>Promise&lt;string&gt;</code></td><td>Filter route <code>/canvas/filter/invert</code>.</td></tr>
+              <tr><td><code>grayscale(image)</code></td><td>Same URL requirements.</td><td><code>Promise&lt;string&gt;</code></td><td>Filter route <code>/canvas/filter/greyscale</code>.</td></tr>
+              <tr><td><code>youtubecomment(comment, username, image)</code></td><td><code>comment</code> and <code>username</code>: non-empty strings; <code>image</code>: valid HTTP(S) URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Creates a preview URL using <code>/canvas/misc/youtube-comment</code>. Query parameters are URL-encoded. Empty text or invalid URL throws <code>TypeError</code>.</td></tr>
+              <tr><td><code>color(color)</code></td><td><code>color</code>: six hexadecimal digits, optionally prefixed by <code>#</code>.</td><td><code>Promise&lt;string&gt;</code></td><td>Resolves to a color-viewer URL. Normalizes hex to uppercase; malformed values throw <code>TypeError</code>.</td></tr>
+              <tr><td><code>gradientcolor(color)</code></td><td>Same six-digit hex format.</td><td><code>Promise&lt;string&gt;</code></td><td>Creates a 600×200 SVG data URI locally, fading the chosen color to white. Malformed color throws <code>TypeError</code>; the consumer must support SVG data URIs.</td></tr>
+            </tbody>
+          </table></div>
+          <pre><code>const effectUrl = await utils.pixelate("https://example.com/avatar.png");
+await message.reply(effectUrl);</code></pre>
+        </section>
+
+        <section id="errors">
+          <h2>Errors</h2>
+          <h3><code>ApiError</code></h3>
+          <p>Exported as <code>utils.ApiError</code>, extends <code>Error</code>. Constructor: <code>new ApiError(message, options?)</code>, where <code>options.statusCode</code> is an optional HTTP status number and <code>options.cause</code> is an optional underlying error. Remote requests reject with this class for non-2xx responses, API error payloads, invalid JSON, timeouts, and transport failures. <code>statusCode</code> is only present when available.</p>
+          <pre><code>try {
+  await utils.cat();
+} catch (error) {
+  if (error instanceof utils.ApiError) {
+    console.error(error.statusCode, error.message, error.cause);
+  }
+}</code></pre>
+          <p>Local argument checks throw standard <code>TypeError</code> and <code>RangeError</code>, not <code>ApiError</code>. See the <a href="./index.html#limits">guide for operational and security limitations</a>.</p>
+        </section>
+        <footer class="footer">API reference for discord-utilities-js {{packageVersion}} · <a href="./index.html">Developer guide</a> · <a href="./es/api.html">Referencia en español</a></footer>
+      </main>
+    </div>
+  </body>
+</html>

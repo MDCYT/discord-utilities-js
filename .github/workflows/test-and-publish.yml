@@ -6,6 +6,12 @@ on:
   pull_request:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact package.json version to publish (for example 0.5.0)"
+        required: true
+        type: string
 
 jobs:
   test:
@@ -20,9 +26,10 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - run: npm ci
       - run: npm test
+      - run: npm run typecheck
 
   publish:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -37,9 +44,16 @@ jobs:
       - name: Enable npm trusted publishing
         run: npm install --global "npm@^11.5.1"
       - name: Check release tag matches package version
+        if: github.event_name == 'release'
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           node -e "const version = require('./package.json').version; const tag = process.env.RELEASE_TAG.replace(/^v/, ''); if (version !== tag) { console.error('Release tag ' + tag + ' does not match package version ' + version); process.exit(1); }"
+      - name: Check manually requested version matches package version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          node -e "const version = require('./package.json').version; const requested = process.env.REQUESTED_VERSION; if (!requested || requested !== version) { console.error('Requested version ' + requested + ' does not exactly match package version ' + version); process.exit(1); }"
       - run: npm ci
       - run: npm publish --provenance --access public

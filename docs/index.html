@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Developer guide for discord-utilities-js: install, use and type the Node.js helpers in Discord bots.">
+    <title>Developer guide | discord-utilities-js</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">discord-utilities-js</a>
+      <span class="tagline">Developer handbook</span>
+      <nav class="languages" aria-label="Language">
+        <a href="./index.html" aria-current="page">English</a>
+        <a href="./es/index.html">Español</a>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Documentation navigation">
+        <div>
+          <p class="nav-title">Start</p>
+          <a href="#overview">Overview</a>
+          <a href="#install">Install and import</a>
+          <a href="#discordjs">Discord.js example</a>
+          <a href="#typescript">TypeScript</a>
+          <p class="nav-title">Using the package</p>
+          <a href="#errors">Errors and reliability</a>
+          <a href="#limits">Limits and security</a>
+          <a href="./api.html">Full API reference</a>
+        </div>
+      </aside>
+      <main>
+        <p class="eyebrow">Node.js library · no runtime dependencies</p>
+        <h1>Small helpers for the work around your Discord bot.</h1>
+        <span class="version">Current package version: {{packageVersion}}</span>
+        <p class="lede">Use local utilities for messages and text, or call optional public endpoints for animal content, Pokémon data, and image effects. This library complements your bot framework; it is not a Discord client.</p>
+
+        <section id="overview">
+          <h2>What it does</h2>
+          <p><code>discord-utilities-js</code> exports one CommonJS object named <code>utils</code>. Some helpers are local and synchronous. API-backed helpers return promises, use the built-in Node.js <code>fetch</code>, and need network access. The library does not log in to Discord, handle gateway events, register slash commands, or send messages itself.</p>
+          <div class="note"><strong>Using discord.js?</strong> Install and configure it separately. This package works with discord.js, other bot libraries, and plain Node.js code because it does not depend on any of them.</div>
+        </section>
+
+        <section id="install">
+          <h2>Install and import</h2>
+          <pre><code>npm install discord-utilities-js</code></pre>
+          <p>Node.js 18 or newer is required. There are no runtime dependencies.</p>
+          <pre><code>const utils = require("discord-utilities-js");
+
+const imageUrl = await utils.dog();
+console.log(imageUrl);</code></pre>
+          <p>CommonJS is the package's native format. Node.js ESM can import its default export:</p>
+          <pre><code>import utils from "discord-utilities-js";
+
+const fact = await utils.catfact();</code></pre>
+        </section>
+
+        <section id="discordjs">
+          <h2>Use in a Discord.js bot</h2>
+          <p>This example shows the integration boundary: your bot receives and sends Discord messages; the helper returns text or a URL. Never put a bot token in source code or pass one to this library.</p>
+          <pre><code>const { Client, GatewayIntentBits } = require("discord.js");
+const utils = require("discord-utilities-js");
+
+const client = new Client({
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent],
+});
+
+client.on("messageCreate", async (message) =&gt; {
+  if (message.author.bot || message.content !== "!dog") return;
+  try {
+    const imageUrl = await utils.dog();
+    await message.reply(imageUrl);
+  } catch (error) {
+    console.error("Could not fetch a dog image:", error);
+    await message.reply("The image service is temporarily unavailable.");
+  }
+});
+
+client.login(process.env.DISCORD_TOKEN);</code></pre>
+          <p>Configure intents, permissions, command handling, and secret storage according to your bot. This package does not change Discord rate limits or bypass API access rules.</p>
+          <h3>Keep a long response within Discord's message limit</h3>
+          <pre><code>const parts = utils.splitmessage(longText); // at most 2,000 UTF-16 code units each
+for (const part of parts) {
+  await message.channel.send(part);
+}</code></pre>
+          <p><code>splitmessage</code> returns text chunks in order and preserves their concatenated contents. Its limit counts UTF-16 code units (the length JavaScript and Discord use); it never cuts a surrogate pair. A limit smaller than a character's UTF-16 width throws <code>RangeError</code>. It does not send messages, add pagination, or split at word boundaries.</p>
+        </section>
+
+        <section id="typescript">
+          <h2>TypeScript support</h2>
+          <p>Type declarations ship with the npm package and are selected automatically through its <code>types</code> and <code>exports</code> metadata. No separate <code>@types</code> package is required.</p>
+          <pre><code>import utils = require("discord-utilities-js");
+
+const parts: string[] = utils.splitmessage("A message", 1800);
+const pokemon: unknown = await utils.pokedex("pikachu");
+
+try {
+  await utils.dog();
+} catch (error) {
+  if (error instanceof utils.ApiError) {
+    console.error(error.statusCode, error.message);
+  }
+}</code></pre>
+          <p><code>pokedex()</code> returns <code>Promise&lt;unknown&gt;</code> because the upstream payload is controlled by a third party. Narrow or validate that payload in your application before relying on its fields.</p>
+        </section>
+
+        <section id="errors">
+          <h2>Errors and reliability</h2>
+          <p>All remote requests have a 10-second timeout. HTTP errors, invalid JSON, network failures, and timeouts reject with the exported <code>utils.ApiError</code>. <code>statusCode</code> is present when an HTTP response supplied a status; network and timeout errors do not have one. Local input validation throws <code>TypeError</code> or <code>RangeError</code> before making a request.</p>
+          <pre><code>try {
+  const image = await utils.pixelate("https://example.com/avatar.png");
+  await message.reply(image);
+} catch (error) {
+  if (error instanceof utils.ApiError) {
+    console.error("API failure", error.statusCode, error.message);
+  } else {
+    console.error("Invalid input or an unexpected error", error);
+  }
+}</code></pre>
+          <p>There are no automatic retries, caching, or rate-limit coordination. Add those policies at the bot/application layer if your use case needs them.</p>
+        </section>
+
+        <section id="limits">
+          <h2>Limits, privacy, and safe use</h2>
+          <ul>
+            <li>Public endpoints require an internet connection and can change, rate-limit requests, or become unavailable. No API key is configured by this package.</li>
+            <li>Image-effect helpers pass the provided HTTP(S) image URL to Some Random API. Use a publicly reachable image you are allowed to process; the remote service may fetch it. Image effects expect PNG input.</li>
+            <li><code>bear()</code> points to PlaceBear; <code>bearfact()</code> is local. The other animal, interaction, Pokémon, and image-processing helpers use Some Random API.</li>
+            <li><code>gradientcolor()</code> creates an SVG data URI locally; the receiving client must support data URIs.</li>
+            <li><code>discordbottoken()</code> is a compatibility helper that returns a clearly fake placeholder. It never creates a credential and must not be used to log in.</li>
+            <li>Strings are reversed or split at Unicode code-point boundaries, not by user-perceived grapheme cluster. Combining marks or multi-code-point emoji sequences can be separated. Message limits count UTF-16 code units to match JavaScript and Discord message lengths.</li>
+          </ul>
+          <p>For exact parameters, return types, upstream routes, and per-function validation, see the <a href="./api.html">complete API reference</a>.</p>
+        </section>
+
+        <section id="publishing">
+          <h2>Documentation updates and releases</h2>
+          <p>The site is plain static HTML and CSS. GitHub Actions builds it from <code>docs/</code> and inserts the exact version from <code>package.json</code>; pushes to <code>main</code> and published GitHub Releases deploy the site automatically. Pull requests build and test the site without publishing it.</p>
+          <p>For the first deployment, enable GitHub Pages for the repository and choose <strong>GitHub Actions</strong> as the Pages build and deployment source in repository settings. The workflow does not publish an npm package; npm publishing remains a separate release workflow.</p>
+        </section>
+
+        <footer class="footer">Documentation for discord-utilities-js {{packageVersion}} · <a href="https://github.com/MDCYT/discord-utilities-js">Source repository</a> · <a href="./es/index.html">Leer en español</a></footer>
+      </main>
+    </div>
+  </body>
+</html>

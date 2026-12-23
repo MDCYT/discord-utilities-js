@@ -2,17 +2,31 @@
   "name": "discord-utilities-js",
   "version": "0.5.0",
   "description": "Small dependency-free utilities and current API helpers for Discord bots and Node.js projects.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MDCYT/discord-utilities-js.git"
+  },
   "main": "src/index.js",
-  "exports": "./src/index.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "require": "./src/index.js",
+      "default": "./src/index.js"
+    }
+  },
   "files": [
     "src/index.js",
     "src/http.js",
+    "types/index.d.ts",
     "README.MD",
     "README.es.md",
     "LICENSE"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "docs:build": "node scripts/build-docs.js"
   },
   "keywords": [
     "discord",
@@ -27,5 +41,8 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

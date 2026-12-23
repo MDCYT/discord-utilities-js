@@ -143,6 +143,33 @@ function hexColor(value) {
   return color.toUpperCase();
 }
 
+function splitMessage(text, limit = 2000) {
+  requireString(text, "text");
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 2000) {
+    throw new RangeError("Message limit must be an integer from 1 to 2000.");
+  }
+  if (text === "") {
+    return [];
+  }
+
+  const chunks = [];
+  let chunk = "";
+  for (const character of text) {
+    if (character.length > limit) {
+      throw new RangeError("Message limit must fit each Unicode code point.");
+    }
+    if (chunk.length + character.length > limit) {
+      chunks.push(chunk);
+      chunk = "";
+    }
+    chunk += character;
+  }
+  if (chunk !== "") {
+    chunks.push(chunk);
+  }
+  return chunks;
+}
+
 const api = {
   dog: animalImage("dog"),
   dogfact: animalFact("dog"),
@@ -164,6 +191,7 @@ const api = {
   fliptext(text) {
     return Array.from(requireString(text, "text")).reverse().join("");
   },
+  splitmessage: splitMessage,
   binary: encodeBinary,
   decodebinary: decodeBinary,
   eightball() {
