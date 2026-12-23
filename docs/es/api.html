@@ -100,11 +100,33 @@ utils.decodebinary(utils.binary("Hola 🌎")); // "Hola 🌎"</code></pre>
         <section id="pokemon">
           <h2>Datos de Pokémon</h2>
           <h3><code>pokedex(pokemon)</code></h3>
-          <p><strong>Parámetro:</strong> <code>pokemon</code> debe ser una cadena no vacía; elimina espacios al inicio y final. <strong>Retorno:</strong> <code>Promise&lt;unknown&gt;</code>, el JSON de <code>/pokemon/pokedex?pokemon=…</code>. Este paquete no garantiza el esquema externo, así que valida las propiedades antes de usarlas. Un parámetro vacío o no textual lanza <code>TypeError</code>; los fallos de API o red rechazan con <code>ApiError</code>.</p>
-          <pre><code>const resultado = await utils.pokedex("pikachu");
-if (typeof resultado === "object" &amp;&amp; resultado !== null) {
-  console.log(resultado);
+          <p><strong>Parámetro:</strong> <code>pokemon</code> debe ser una cadena no vacía; elimina espacios al inicio y final. <strong>Retorno:</strong> <code>Promise&lt;PokedexEntry&gt;</code>, el JSON de <code>/pokemon/pokedex?pokemon=…</code>. Acepta el nombre de una especie o una forma compatible. Un parámetro vacío o no textual lanza <code>TypeError</code>; los fallos de API o red rechazan con <code>ApiError</code>.</p>
+          <p>La interfaz incluida <code>utils.PokedexEntry</code> sigue el formato documentado por el servicio:</p>
+          <pre><code>interface PokedexEntry {
+  name: string;
+  id: string;
+  type: string[];
+  species: string[] | null;
+  abilities: string[];
+  height: string;
+  weight: string;
+  base_experience: string | null;
+  gender: string[];
+  egg_groups: string[];
+  stats: {
+    hp: string; attack: string; defense: string;
+    sp_atk: string; sp_def: string; speed: string; total: string;
+  };
+  family: { evolutionStage: number; evolutionLine: string[] };
+  sprites: { normal: string | null; animated: string | null };
+  description: string | null;
+  generation: string;
 }</code></pre>
+          <p><strong>Precaución del esquema:</strong> estos tipos reflejan la documentación upstream disponible al crear esta versión del paquete. Algunas formas alternativas devuelven <code>null</code> en <code>species</code>, <code>description</code>, <code>base_experience</code> o una imagen. El paquete no valida ni transforma el JSON externo; la API puede añadir, eliminar o cambiar campos. Valida los valores en tiempo de ejecución cuando la exactitud sea importante.</p>
+          <pre><code>const entrada = await utils.pokedex("pikachu");
+console.log(entrada.name, entrada.stats.hp);
+if (entrada.description !== null) console.log(entrada.description);
+if (entrada.sprites.animated !== null) console.log(entrada.sprites.animated);</code></pre>
         </section>
 
         <section id="images">

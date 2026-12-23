@@ -100,11 +100,33 @@ utils.decodebinary(utils.binary("Hi 🌎")); // "Hi 🌎"</code></pre>
         <section id="pokemon">
           <h2>Pokémon data</h2>
           <h3><code>pokedex(pokemon)</code></h3>
-          <p><strong>Parameter:</strong> <code>pokemon</code> must be a non-empty string; surrounding whitespace is trimmed. <strong>Returns:</strong> <code>Promise&lt;unknown&gt;</code>, the JSON body from <code>/pokemon/pokedex?pokemon=…</code>. The upstream response schema is not guaranteed by this package, so validate fields before using them. Empty or non-string input throws <code>TypeError</code>; API and network failures reject with <code>ApiError</code>.</p>
-          <pre><code>const result = await utils.pokedex("pikachu");
-if (typeof result === "object" &amp;&amp; result !== null) {
-  console.log(result);
+          <p><strong>Parameter:</strong> <code>pokemon</code> must be a non-empty string; surrounding whitespace is trimmed. <strong>Returns:</strong> <code>Promise&lt;PokedexEntry&gt;</code>, the JSON body from <code>/pokemon/pokedex?pokemon=…</code>. Input can be a species name or supported form name. Empty or non-string input throws <code>TypeError</code>; API and network failures reject with <code>ApiError</code>.</p>
+          <p>The shipped <code>utils.PokedexEntry</code> interface follows the upstream documented response:</p>
+          <pre><code>interface PokedexEntry {
+  name: string;
+  id: string;
+  type: string[];
+  species: string[] | null;
+  abilities: string[];
+  height: string;
+  weight: string;
+  base_experience: string | null;
+  gender: string[];
+  egg_groups: string[];
+  stats: {
+    hp: string; attack: string; defense: string;
+    sp_atk: string; sp_def: string; speed: string; total: string;
+  };
+  family: { evolutionStage: number; evolutionLine: string[] };
+  sprites: { normal: string | null; animated: string | null };
+  description: string | null;
+  generation: string;
 }</code></pre>
+          <p><strong>Schema caveat:</strong> these types mirror the upstream documentation available when this package version was written. Some alternate forms return <code>null</code> for <code>species</code>, <code>description</code>, <code>base_experience</code>, or a sprite. The package does not validate or transform the upstream JSON; the API can add, remove, or change fields, so validate values at runtime when correctness matters.</p>
+          <pre><code>const entry = await utils.pokedex("pikachu");
+console.log(entry.name, entry.stats.hp);
+if (entry.description !== null) console.log(entry.description);
+if (entry.sprites.animated !== null) console.log(entry.sprites.animated);</code></pre>
         </section>
 
         <section id="images">

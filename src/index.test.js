@@ -109,12 +109,40 @@ test("pokedex passes the Pokemon name and returns the API payload", async (t) =>
     const parsed = new URL(url);
     assert.equal(parsed.pathname, "/pokemon/pokedex");
     assert.equal(parsed.searchParams.get("pokemon"), "pikachu");
-    return jsonResponse({ name: "pikachu", types: ["electric"] });
+    return jsonResponse({
+      name: "pikachu",
+      id: "025",
+      type: ["Electric"],
+      species: ["Mouse", "Pokémon"],
+      abilities: ["Static", "Lightning Rod"],
+      height: "0.4 m",
+      weight: "6.0 kg",
+      base_experience: "112",
+      gender: ["50% male", "50% female"],
+      egg_groups: ["Field", "Fairy"],
+      stats: {
+        hp: "35",
+        attack: "55",
+        defense: "40",
+        sp_atk: "50",
+        sp_def: "50",
+        speed: "90",
+        total: "320",
+      },
+      family: { evolutionStage: 1, evolutionLine: ["Pichu", "Pikachu", "Raichu"] },
+      sprites: {
+        normal: "https://example.com/pikachu.png",
+        animated: null,
+      },
+      description: "An electric mouse Pokemon.",
+      generation: "1",
+    });
   });
-  assert.deepEqual(await utils.pokedex(" pikachu "), {
-    name: "pikachu",
-    types: ["electric"],
-  });
+  const result = await utils.pokedex(" pikachu ");
+  assert.equal(result.name, "pikachu");
+  assert.equal(result.id, "025");
+  assert.deepEqual(result.type, ["Electric"]);
+  assert.equal(result.sprites.animated, null);
   await assert.rejects(utils.pokedex("  "), TypeError);
   await assert.rejects(utils.pokedex(25), TypeError);
 });
