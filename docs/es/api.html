@@ -6,11 +6,17 @@
     <meta name="description" content="Referencia detallada de todas las funciones públicas de discord-utilities-js.">
     <title>Referencia de API | discord-utilities-js</title>
     <link rel="stylesheet" href="../styles.css">
+    <script src="../search.js" defer></script>
   </head>
   <body>
     <header class="topbar">
       <a class="brand" href="./index.html">discord-utilities-js</a>
-      <span class="tagline">Referencia de API</span>
+      <span class="tagline">Documentación</span>
+      <label class="search">
+        <span class="visually-hidden">Buscar documentación</span>
+        <input id="doc-search" type="search" placeholder="Buscar documentación" autocomplete="off" aria-controls="search-results">
+      </label>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Resultados de búsqueda" hidden></div>
       <nav class="languages" aria-label="Idioma">
         <a href="../api.html">English</a>
         <a href="./api.html" aria-current="page">Español</a>
@@ -19,8 +25,12 @@
     <div class="layout">
       <aside class="sidebar" aria-label="Navegación de API">
         <div>
-          <p class="nav-title">Referencia</p>
-          <a href="./index.html">Guía de desarrollo</a>
+          <p class="nav-title">Guías</p>
+          <a href="./index.html">Resumen</a>
+          <a href="./quick-start.html">Inicio rápido</a>
+          <a href="./discordjs.html">Usar con discord.js</a>
+          <p class="nav-title">Referencia de API</p>
+          <a href="./api.html" aria-current="page">Todos los exports</a>
           <a href="#animals">Animales</a>
           <a href="#local">Helpers locales</a>
           <a href="#interactions">Interacciones</a>
@@ -165,8 +175,9 @@ await message.reply(effectUrl);</code></pre>
 }</code></pre>
           <p>La validación de parámetros locales lanza <code>TypeError</code> o <code>RangeError</code>, no <code>ApiError</code>. Consulta la <a href="./index.html#limits">guía de límites operativos y seguridad</a>.</p>
         </section>
-        <footer class="footer">Referencia de discord-utilities-js {{packageVersion}} · <a href="./index.html">Guía de desarrollo</a> · <a href="../api.html">Read in English</a></footer>
+        <footer class="footer">Referencia de discord-utilities-js {{packageVersion}} · <a href="./index.html">Inicio de la documentación</a> · <a href="../api.html">Read in English</a></footer>
       </main>
+      <aside class="page-toc" aria-label="En esta página"><p>En esta página</p><nav id="page-toc"></nav></aside>
     </div>
   </body>
 </html>
