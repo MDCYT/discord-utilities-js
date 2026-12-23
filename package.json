@@ -1,29 +1,31 @@
 {
   "name": "discord-utilities-js",
-  "version": "0.3.1",
-  "description": "An npm with multiple functionalities that can be used from discord bots to any type of project.",
+  "version": "0.5.0",
+  "description": "Small dependency-free utilities and current API helpers for Discord bots and Node.js projects.",
   "main": "src/index.js",
+  "exports": "./src/index.js",
+  "files": [
+    "src/index.js",
+    "src/http.js",
+    "README.MD",
+    "README.es.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "keywords": [
     "discord",
-    "img",
-    "dogs",
-    "fox",
-    "koala",
-    "bots",
-    "bird",
-    "cats",
-    "images",
-    "chatbot",
-    "convert",
     "discord.js",
-    "discord bots"
+    "utilities",
+    "animals",
+    "pokemon",
+    "image-effects",
+    "nodejs"
   ],
   "author": "MDC",
   "license": "MIT",
-  "dependencies": {
-    "node-fetch": "^2.6.1"
+  "engines": {
+    "node": ">=18"
   }
 }
