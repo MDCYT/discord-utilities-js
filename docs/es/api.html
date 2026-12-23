@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Referencia detallada de todas las funciones públicas de discord-utilities-js.">
+    <title>Referencia de API | discord-utilities-js</title>
+    <link rel="stylesheet" href="../styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">discord-utilities-js</a>
+      <span class="tagline">Referencia de API</span>
+      <nav class="languages" aria-label="Idioma">
+        <a href="../api.html">English</a>
+        <a href="./api.html" aria-current="page">Español</a>
+      </nav>
+    </header>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Navegación de API">
+        <div>
+          <p class="nav-title">Referencia</p>
+          <a href="./index.html">Guía de desarrollo</a>
+          <a href="#animals">Animales</a>
+          <a href="#local">Helpers locales</a>
+          <a href="#interactions">Interacciones</a>
+          <a href="#pokemon">Pokémon</a>
+          <a href="#images">Imágenes y efectos</a>
+          <a href="#errors">Errores</a>
+        </div>
+      </aside>
+      <main>
+        <p class="eyebrow">Exportaciones públicas</p>
+        <h1>Referencia de API</h1>
+        <span class="version">Versión {{packageVersion}}</span>
+        <p class="lede">Importa la exportación CommonJS con <code>const utils = require("discord-utilities-js")</code>. Los tipos de retorno distinguen valores locales de promesas. Los nombres de parámetros y exports distinguen mayúsculas y minúsculas.</p>
+        <p>Los helpers remotos usan endpoints HTTPS y necesitan Internet. Cada petición vence a los 10 segundos. Lee la <a href="./index.html#errors">gestión de errores y limitaciones</a> antes de usarlos en eventos del bot.</p>
+
+        <section id="animals">
+          <h2>Imágenes y datos de animales</h2>
+          <p>Cada función de imagen resuelve el texto <code>link</code> de la API; cada función de datos resuelve el texto <code>fact</code>. No reciben argumentos. Rechazan con <code>ApiError</code> ante fallos de petición o del servicio, y con <code>TypeError</code> si a la respuesta exitosa le falta el campo de texto esperado.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parámetros</th><th>Retorno</th><th>Ruta / notas</th></tr></thead>
+            <tbody>
+              <tr><td><code>dog()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/dog</code>; URL de imagen.</td></tr>
+              <tr><td><code>dogfact()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/dog</code>; texto de dato.</td></tr>
+              <tr><td><code>cat()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/cat</code>; URL de imagen.</td></tr>
+              <tr><td><code>catfact()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/cat</code>; texto de dato.</td></tr>
+              <tr><td><code>fox()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/fox</code>; URL de imagen.</td></tr>
+              <tr><td><code>foxfact()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/fox</code>; texto de dato.</td></tr>
+              <tr><td><code>bird()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/bird</code>; URL de imagen.</td></tr>
+              <tr><td><code>birdfact()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/bird</code>; texto de dato.</td></tr>
+              <tr><td><code>panda()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/panda</code>; URL de imagen.</td></tr>
+              <tr><td><code>pandafact()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/panda</code>; texto de dato.</td></tr>
+              <tr><td><code>redpanda()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/red_panda</code>; URL de imagen.</td></tr>
+              <tr><td><code>redpandafact()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/red_panda</code>; texto de dato.</td></tr>
+              <tr><td><code>koala()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/img/koala</code>; URL de imagen.</td></tr>
+              <tr><td><code>koalafact()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/facts/koala</code>; texto de dato.</td></tr>
+              <tr><td><code>bear()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td>Resuelve la URL fija de PlaceBear <code>https://placebear.com/640/480</code>; no hace una petición desde este helper.</td></tr>
+              <tr><td><code>bearfact()</code></td><td>Ninguno</td><td><code>string</code></td><td>Elige un dato de una lista pequeña incluida; no usa la red.</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <section id="local">
+          <h2>Utilidades locales</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parámetros</th><th>Retorno</th><th>Comportamiento y validación</th></tr></thead>
+            <tbody>
+              <tr><td><code>password(length?)</code></td><td><code>length</code>: entero 1–1024; predeterminado 8. También admite una cadena de dígitos decimales.</td><td><code>string</code></td><td>Caracteres generados criptográficamente. Longitud inválida lanza <code>RangeError</code>; no usa la red.</td></tr>
+              <tr><td><code>fliptext(text)</code></td><td><code>text</code>: cadena.</td><td><code>string</code></td><td>Invierte puntos de código Unicode. Un valor no textual lanza <code>TypeError</code>; no conserva unidos los clústeres visuales.</td></tr>
+              <tr><td><code>splitmessage(text, limit?)</code></td><td><code>text</code>: cadena. <code>limit</code>: entero de 1–2000 unidades UTF-16; predeterminado 2000.</td><td><code>string[]</code></td><td>Divide sin perder caracteres ni cortar pares sustitutos; cada fragmento respeta el límite. Un límite menor que el ancho UTF-16 de un punto de código de la entrada lanza <code>RangeError</code>. Entrada vacía devuelve <code>[]</code>. Puede cortar palabras o líneas y no envía mensajes. Texto no válido lanza <code>TypeError</code>.</td></tr>
+              <tr><td><code>binary(text)</code></td><td><code>text</code>: cadena.</td><td><code>string</code></td><td>Codifica bytes UTF-8 como grupos binarios de 8 bits separados por espacios. No-cadena lanza <code>TypeError</code>.</td></tr>
+              <tr><td><code>decodebinary(binary)</code></td><td><code>binary</code>: cadena con grupos de 8 bits separados por espacios en blanco.</td><td><code>string</code></td><td>Decodifica UTF-8; entrada vacía o con espacios devuelve <code>""</code>. Grupos inválidos lanzan <code>TypeError</code>; bytes UTF-8 inválidos usan el carácter de reemplazo de Node.</td></tr>
+              <tr><td><code>base64(text)</code></td><td><code>text</code>: cadena.</td><td><code>string</code></td><td>Codifica el texto UTF-8 con Base64 estándar. No-cadena lanza <code>TypeError</code>.</td></tr>
+              <tr><td><code>decodebase64(text)</code></td><td><code>text</code>: Base64 estándar canónico con padding; admite cadena vacía.</td><td><code>string</code></td><td>Decodifica UTF-8. Alfabeto o padding inválidos lanzan <code>TypeError</code>; bytes UTF-8 inválidos usan el carácter de reemplazo de Node.</td></tr>
+              <tr><td><code>eightball()</code></td><td>Ninguno</td><td><code>string</code></td><td>Devuelve una de 20 respuestas incluidas de la bola mágica; no usa la red.</td></tr>
+              <tr><td><code>version()</code></td><td>Ninguno</td><td><code>string</code></td><td>Devuelve la versión instalada del paquete.</td></tr>
+              <tr><td><code>discordbottoken()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td>Resuelve un texto aleatorio con prefijo falso explícito <code>FAKE_DISCORD_TOKEN_DO_NOT_USE_…</code>. No es una credencial ni autentica bots.</td></tr>
+            </tbody>
+          </table></div>
+          <pre><code>utils.splitmessage("uno dos tres", 5); // ["uno d", "os tr", "es"]
+utils.decodebinary(utils.binary("Hola 🌎")); // "Hola 🌎"</code></pre>
+        </section>
+
+        <section id="interactions">
+          <h2>Imágenes de interacciones</h2>
+          <p>Estos métodos sin argumentos solicitan una imagen y resuelven a su URL como texto. Usan Some Random API; los errores del servicio y timeouts rechazan con <code>ApiError</code>.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parámetros</th><th>Retorno</th><th>Ruta</th></tr></thead>
+            <tbody>
+              <tr><td><code>hug()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/hug</code></td></tr>
+              <tr><td><code>kiss()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/kiss</code></td></tr>
+              <tr><td><code>wink()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/wink</code></td></tr>
+              <tr><td><code>pat()</code></td><td>Ninguno</td><td><code>Promise&lt;string&gt;</code></td><td><code>/animu/pat</code></td></tr>
+            </tbody>
+          </table></div>
+        </section>
+
+        <section id="pokemon">
+          <h2>Datos de Pokémon</h2>
+          <h3><code>pokedex(pokemon)</code></h3>
+          <p><strong>Parámetro:</strong> <code>pokemon</code> debe ser una cadena no vacía; elimina espacios al inicio y final. <strong>Retorno:</strong> <code>Promise&lt;PokedexEntry&gt;</code>, el JSON de <code>/pokemon/pokedex?pokemon=…</code>. Acepta el nombre de una especie o una forma compatible. Un parámetro vacío o no textual lanza <code>TypeError</code>; los fallos de API o red rechazan con <code>ApiError</code>.</p>
+          <p>La interfaz incluida <code>utils.PokedexEntry</code> sigue el formato documentado por el servicio:</p>
+          <pre><code>interface PokedexEntry {
+  name: string;
+  id: string;
+  type: string[];
+  species: string[] | null;
+  abilities: string[];
+  height: string;
+  weight: string;
+  base_experience: string | null;
+  gender: string[];
+  egg_groups: string[];
+  stats: {
+    hp: string; attack: string; defense: string;
+    sp_atk: string; sp_def: string; speed: string; total: string;
+  };
+  family: { evolutionStage: number; evolutionLine: string[] };
+  sprites: { normal: string | null; animated: string | null };
+  description: string | null;
+  generation: string;
+}</code></pre>
+          <p><strong>Precaución del esquema:</strong> estos tipos reflejan la documentación upstream disponible al crear esta versión del paquete. Algunas formas alternativas devuelven <code>null</code> en <code>species</code>, <code>description</code>, <code>base_experience</code> o una imagen. El paquete no valida ni transforma el JSON externo; la API puede añadir, eliminar o cambiar campos. Valida los valores en tiempo de ejecución cuando la exactitud sea importante.</p>
+          <pre><code>const entrada = await utils.pokedex("pikachu");
+console.log(entrada.name, entrada.stats.hp);
+if (entrada.description !== null) console.log(entrada.description);
+if (entrada.sprites.animated !== null) console.log(entrada.sprites.animated);</code></pre>
+        </section>
+
+        <section id="images">
+          <h2>URLs y efectos de imagen</h2>
+          <p>Los efectos resuelven a una URL; no descargan ni validan el contenido de la imagen. La entrada debe ser una URL HTTP(S) válida sin usuario/contraseña. La imagen debe ser accesible por el servicio y los efectos esperan PNG. Una entrada inválida lanza <code>TypeError</code>; los fallos de API rechazan con <code>ApiError</code>.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Export</th><th>Parámetros</th><th>Retorno</th><th>Comportamiento</th></tr></thead>
+            <tbody>
+              <tr><td><code>gay(image)</code></td><td><code>image</code>: URL HTTP(S) de imagen.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay <code>/canvas/overlay/gay</code>.</td></tr>
+              <tr><td><code>glass(image)</code></td><td>Mismos requisitos de URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay <code>/canvas/overlay/glass</code>.</td></tr>
+              <tr><td><code>wasted(image)</code></td><td>Mismos requisitos de URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay <code>/canvas/overlay/wasted</code>.</td></tr>
+              <tr><td><code>triggered(image)</code></td><td>Mismos requisitos de URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Overlay <code>/canvas/overlay/triggered</code>.</td></tr>
+              <tr><td><code>pixelate(image)</code></td><td>Mismos requisitos de URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Filtro <code>/canvas/filter/pixelate</code>.</td></tr>
+              <tr><td><code>sepia(image)</code></td><td>Mismos requisitos de URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Filtro <code>/canvas/filter/sepia</code>.</td></tr>
+              <tr><td><code>invert(image)</code></td><td>Mismos requisitos de URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Filtro <code>/canvas/filter/invert</code>.</td></tr>
+              <tr><td><code>grayscale(image)</code></td><td>Mismos requisitos de URL.</td><td><code>Promise&lt;string&gt;</code></td><td>Filtro <code>/canvas/filter/greyscale</code>.</td></tr>
+              <tr><td><code>youtubecomment(comment, username, image)</code></td><td><code>comment</code> y <code>username</code>: cadenas no vacías; <code>image</code>: URL HTTP(S) válida.</td><td><code>Promise&lt;string&gt;</code></td><td>Crea URL de vista previa con <code>/canvas/misc/youtube-comment</code>. Codifica parámetros; valores vacíos o URL inválida lanzan <code>TypeError</code>.</td></tr>
+              <tr><td><code>color(color)</code></td><td><code>color</code>: seis dígitos hexadecimales, con <code>#</code> opcional.</td><td><code>Promise&lt;string&gt;</code></td><td>Resuelve una URL de visualizador y normaliza el hex a mayúsculas. Valor inválido lanza <code>TypeError</code>.</td></tr>
+              <tr><td><code>gradientcolor(color)</code></td><td>Mismo formato de seis dígitos hexadecimales.</td><td><code>Promise&lt;string&gt;</code></td><td>Crea localmente un data URI SVG de 600×200 con degradado hacia blanco. Hex inválido lanza <code>TypeError</code>; el consumidor debe admitir data URIs SVG.</td></tr>
+            </tbody>
+          </table></div>
+          <pre><code>const effectUrl = await utils.pixelate("https://example.com/avatar.png");
+await message.reply(effectUrl);</code></pre>
+        </section>
+
+        <section id="errors">
+          <h2>Errores</h2>
+          <h3><code>ApiError</code></h3>
+          <p>Se exporta como <code>utils.ApiError</code> y extiende <code>Error</code>. Constructor: <code>new ApiError(message, options?)</code>; <code>options.statusCode</code> es un estado HTTP opcional y <code>options.cause</code> es la causa subyacente opcional. Las peticiones remotas rechazan con esta clase por estados no exitosos, payloads de error de API, JSON inválido, timeouts y fallos de transporte. <code>statusCode</code> solo existe cuando está disponible.</p>
+          <pre><code>try {
+  await utils.cat();
+} catch (error) {
+  if (error instanceof utils.ApiError) {
+    console.error(error.statusCode, error.message, error.cause);
+  }
+}</code></pre>
+          <p>La validación de parámetros locales lanza <code>TypeError</code> o <code>RangeError</code>, no <code>ApiError</code>. Consulta la <a href="./index.html#limits">guía de límites operativos y seguridad</a>.</p>
+        </section>
+        <footer class="footer">Referencia de discord-utilities-js {{packageVersion}} · <a href="./index.html">Guía de desarrollo</a> · <a href="../api.html">Read in English</a></footer>
+      </main>
+    </div>
+  </body>
+</html>
